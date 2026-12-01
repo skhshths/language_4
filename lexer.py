@@ -25,11 +25,15 @@ print
 from iterator import Iterator
 
 class Lexer(Iterator):
+    def __init__(self, line):
+        super().__init__(line)
+        self.current_string = ""
+    
     def identify(self):
         if self.is_in_string_mode and self.active != "\"":
-            current_string += self.active
+            self.current_string += self.active
             self.step()
-            identify()
+            self.identify()
 
         if self.active == " ":
             self.step()
@@ -70,9 +74,9 @@ class Lexer(Iterator):
                 return "LESS"
             case "\"":
                 if self.is_in_string_mode:
-                    n = current_string
-                    current_string = ""
-                return f"STRING {n}"
+                    n = self.current_string
+                    self.current_string = ""
+                    return f"STRING {n}"
                 self.is_in_string_mode = not self.is_in_string_mode
                 self.step()
             
@@ -80,13 +84,15 @@ class Lexer(Iterator):
                 while self.next and self.next in "1234567890":
                     self.step()
                 self.step()
-                return "INT"
+                return f"INT {self.active}, {self.next}"
             case _:
                 raise SyntaxError(f"unexpected '{self.active}'")
 
     def lex(self):
         tokens = []
-
+        
+        #here
+        #infinte loop idrk (with string () () () " " ")
         while not self.is_final:
             tokens.append(self.identify())
         return tokens

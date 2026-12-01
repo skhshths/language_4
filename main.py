@@ -1,8 +1,14 @@
 from lexer import *
+from checker import *
 
+line = "(1 1) \" \" \""
 
-line = "() () ()"
+i = Lexer(line)
 
-i = Iterator(line)
+tokens = i.lex()
 
-print(i.lex())
+print(tokens)
+
+c = Checker(tokens)
+
+print(c.doctor())
