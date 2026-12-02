@@ -31,6 +31,7 @@ class Lexer(Iterator):
         self.is_final = False
         self.current_string = ""
         self.is_in_string_mode = False
+        self.current_num = ""
 
     def trystep(self):
         if self.next != "EOL":
@@ -51,59 +52,63 @@ class Lexer(Iterator):
             if self.is_final:
                 return "QUOTEMARK"
 
+        out = ""
+
         match self.active:
             case "(":
-                self.step()
-                return "LPAREN"
+                self.trystep()
+                out = "LPAREN"
             case ")":
-                self.step()
-                return "RPAREN"
+                self.trystep()
+                out = "RPAREN"
             case "[":
-                self.step()
-                return "LBRACKET"
+                self.trystep()
+                out = "LBRACKET"
             case "]":
                 self.step()
-                return "RBRACKET"
+                out = "RBRACKET"
             case "=":
                 if self.next == "=":
                     self.step()
                     self.step()
-                    return "EQEQ"
+                    out = "EQEQ"
                 self.step()
-                return "ASSIGN"
+                out = "ASSIGN"
             case ">":
                 if self.next == "=":
                     self.step()
                     self.step()
-                    return "GREATEREQ"
+                    out = "GREATEREQ"
                 self.step()
-                return "GREATER"
+                out = "GREATER"
             case "<":
                 if self.next == "=":
                     self.step()
                     self.step()
-                    return "LESSEQ"
+                    out = "LESSEQ"
                 self.step()
-                return "LESS"
+                out = "LESS"
             case "\"":
                 if self.is_in_string_mode:
                     n = self.current_string
                     self.current_string = ""
                     self.trystep()
                     self.is_in_string_mode = not self.is_in_string_mode
-                    return f"QUOTEMARK"
+                    out = f"QUOTEMARK"
                 self.is_in_string_mode = not self.is_in_string_mode
                 self.step()
-                return "QUOTEMARK"
-            case "EOL":
-                return "EOL"
+                out = "QUOTEMARK"
             case _ if self.active and self.active in "1234567890":
                 while self.next and self.next in "1234567890":
                     self.step()
+                    self.current_num += self.active
                 self.step()
-                return f"INT"
+                n = self.current_num
+                self.current_num= ""
+                out = f"INT"
             case _:
                 raise SyntaxError(f"unexpected '{self.active}'")
+        return out
 
     def lex(self):
         tokens = []
