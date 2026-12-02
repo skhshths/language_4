@@ -35,11 +35,6 @@ class Iterator:
         # next is next item
         self.next = self.characters[self.active_index + 1]
 
-        self.is_in_string_mode = False
-        self.current_string = ""
-
-        self.is_final = False
-
     """
     [1, 2, 3] (values)
      0, 1, 2  (index)
@@ -48,7 +43,6 @@ class Iterator:
     """
     def step(self):
         self.active_index += 1
-        if self.active_index == len(self.characters) - 1:
-            self.is_final = True
         self.active = self.characters[self.active_index]
-        self.next = self.characters[self.active_index]
+        self.next = self.characters[self.active_index + 1]
+
